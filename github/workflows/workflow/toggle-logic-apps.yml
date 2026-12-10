@@ -1,0 +1,57 @@
+name: Bulk Toggle Consumption Logic Apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      csv_path:
+        description: "Path to CSV file in repository"
+        required: true
+        default: "workflows_state.csv"
+      action_mode:
+        description: "Use CSV target_state, or force Enabled/Disabled on CSV rows"
+        required: true
+        default: "csv"
+        type: choice
+        options:
+          - csv
+          - Enabled
+          - Disabled
+
+jobs:
+  toggle-logic-apps:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Toggle Logic App states from CSV
+        shell: bash
+        run: |
+          az extension add --name logic --only-show-errors 2>/dev/null || true
+          CSV_FILE="${{ inputs.csv_path }}"
+          MODE="${{ inputs.action_mode }}"
+
+          tail -n +2 "$CSV_FILE" | tr -d '\r' | while IFS=',' read -r rg app state; do
+            rg=$(echo "$rg" | xargs)
+            app=$(echo "$app" | xargs)
+            state=$(echo "$state" | xargs)
+            [ -z "$rg" ] || [ -z "$app" ] && continue
+
+            if [ "$MODE" = "Enabled" ] || [ "$MODE" = "Disabled" ]; then
+              desired_state="$MODE"
+            else
+              desired_state="$state"
+            fi
+
+            echo "Updating $rg / $app -> $desired_state"
+            az logic workflow update \
+              --resource-group "$rg" \
+              --name "$app" \
+              --state "$desired_state" \
+              --output none
+          done

@@ -1,0 +1,4 @@
+resource_group,logic_app_name,workflow_name,target_state
+rg-mtech-std-01,la-std-rg1-app1,wf-alpha,Disabled
+rg-mtech-std-01,la-std-rg1-app1,wf-beta,Enabled
+rg-mtech-std-02,la-std-rg2-app4,wf-gamma,Disabled
