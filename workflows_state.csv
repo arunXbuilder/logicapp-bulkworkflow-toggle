@@ -1,4 +1,4 @@
 resource_group,logic_app_name,target_state
 rg-mtech-std-01,la-std-rg1-app1,Disabled
 rg-mtech-std-01,la-std-rg1-app2,Disabled
-rg-mtech-std-02,la-std-rg1-app3,Disabled
+rg-mtech-std-01,la-std-rg1-app3,Disabled
